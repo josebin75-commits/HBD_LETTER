@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>생일 축하해! ✨</title>
+  
+  <!-- 감성적인 구글 폰트 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome 아이콘 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- 공통 스타일시트 -->
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- =========================================================================
+   * ✍️ 생일 축하 페이지 커스터마이징 설정 (하드코딩 영역)
+   * 메모장이나 텍스트 에디터로 이 아래의 값들을 원하는 대로 직접 수정하세요!
+   * ========================================================================= -->
+  <script>
+    const CONFIG = {
+      // 1. 받는 친구의 이름
+      recipientName: "민지",
+
+      // 2. 생일 퀴즈 설정 (정답 및 질문 질문)
+      password: "도서관", // ⚠️ 친구가 입력해야 할 정답 (띄어쓰기 주의)
+      passwordHint: "우리가 처음으로 함께 밤새며 공부하고 친해진 장소는 어디일까? (힌트: ㄷㅅㄱ)",
+
+      // 3. 편지 본문 (줄바꿈은 \n를 입력하여 줄을 나눌 수 있습니다)
+      letterText: `안녕 민지야! 생일 정말 축하해! 🎉\n\n비록 지금은 멀리 떨어져 있어서 직접 생일을 축하해주지 못하지만,\n너의 특별한 날을 조금이나마 더 특별하게 만들어주고 싶어서 이렇게 페이지를 준비했어.\n\n우리가 도서관에서 처음 같이 밤새며 공부했던 날 기억나?\n그때부터 지금까지 너는 나에게 항상 힘이 되어주는 정말 소중한 친구야.\n\n타지에서 공부하느라 몸도 마음도 많이 지치고 힘들 때도 있겠지만,\n언제나 내가 여기서 너를 열렬히 응원하고 있다는 걸 잊지 마!\n\n오늘 하루만큼은 세상에서 가장 행복하고 따뜻한 날이 되었으면 좋겠다.\n맛있는 것도 많이 먹고, 좋은 생각만 가득하기를 바랄게.\n\n다시 한번 생일 축하해! 얼른 방학해서 만나자! 🎂✨`,
+
+      // 4. 슬라이드쇼용 사진 목록 (index.html 파일과 같은 폴더에 photo1.jpg 형태로 넣어주세요)
+      photos: [
+        "photo1.jpg",
+        "photo2.jpg",
+        "photo3.jpg"
+        // 사진을 늘리려면 여기에 "photo4.jpg" 등을 쉼표로 연결해 추가하면 됩니다.
+      ],
+
+      // 5. 외부 배경음악 지정 (BGM)
+      // 원하는 MP3 파일이 있다면 이 폴더에 넣고 파일명을 입력하세요. 예: "bgm.mp3"
+      // 비워둘 경우(""), audio.js에 내장된 따뜻한 오프라인 오르골 멜로디가 무한 연주됩니다.
+      bgmUrl: "", 
+
+      // 6. BGM 볼륨 크기 설정 (0.0은 음소거, 1.0은 최대 볼륨)
+      bgmVolume: 0.4
+    };
+  </script>
+</head>
+<body>
+  <!-- 배경 음악용 오디오 태그 (외부 BGM 파일 재생용) -->
+  <audio id="local-bgm" loop></audio>
+
+  <!-- [분기 1] 로딩 중 화면 -->
+  <div id="loading-container" class="view-container">
+    <div class="candle-glow"></div>
+    <div id="loading-card" class="loader-card text-center">
+      <div class="loader-spinner">
+        <i class="fa-solid fa-gift fa-bounce" style="color: var(--accent-color); font-size: 3rem;"></i>
+      </div>
+      <h3 style="margin-top: 20px;">친구의 편지를 불러오는 중...</h3>
+    </div>
+  </div>
+
+  <!-- [분기 2] 인트로 화면 (암호 입력 및 선물 상자 개봉) -->
+  <div id="intro-container" class="view-container hidden">
+    <div class="candle-glow"></div>
+    <div class="intro-content">
+      <h2 class="intro-title">소중한 너에게 도착한 특별한 선물</h2>
+      <p class="intro-subtitle">상자를 열어보기 위해 자물쇠를 클릭해줘!</p>
+      
+      <!-- 3D 선물 상자 영역 -->
+      <div class="gift-box-wrapper">
+        <div id="gift-box" class="gift-box">
+          <div class="box-lid">
+            <div class="lid-ribbon-v"></div>
+            <div class="lid-ribbon-h"></div>
+            <div class="ribbon-bow"></div>
+          </div>
+          <div class="box-body">
+            <div class="body-ribbon-v"></div>
+            <div class="body-ribbon-h"></div>
+          </div>
+          <!-- 자물쇠 -->
+          <div id="padlock" class="padlock">
+            <div class="padlock-loop"></div>
+            <div class="padlock-body">
+              <i class="fa-solid fa-lock"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 퀴즈/암호 입력창 (자물쇠 클릭 시 나타남) -->
+      <div id="password-panel" class="password-panel hidden">
+        <div class="quiz-badge"><i class="fa-solid fa-cake-candles"></i> 생일 퀴즈</div>
+        <p id="password-hint" class="hint-text"></p>
+        <form id="password-form" class="password-form" onsubmit="event.preventDefault();">
+          <div class="password-input-wrapper">
+            <input type="text" id="password-input" autocomplete="off" placeholder="정답을 입력해줘...">
+          </div>
+          <button type="submit" id="password-submit-btn">열기</button>
+        </form>
+        <p id="error-message" class="error-message hidden">정답이 아니야! 다시 한번 생각해봐 😢</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- [분기 3] 메인 축하 화면 (선물상자 개봉 후 나타남) -->
+  <div id="main-container" class="view-container hidden">
+    <!-- 배경 은은하게 퍼지는 오버레이 조명 -->
+    <div class="ambient-light"></div>
+    
+    <!-- 상단 헤더 -->
+    <header class="main-header">
+      <h1 id="main-title" class="main-title"></h1>
+      <div class="header-controls">
+        <button id="bgm-toggle" class="bgm-toggle" aria-label="BGM Toggle">
+          <i id="bgm-icon" class="fa-solid fa-music"></i>
+          <span class="bgm-tooltip">음악 끄기/켜기</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 메인 컨텐츠 영역 -->
+    <main class="main-content">
+      <!-- 사진 슬라이드쇼 (폴라로이드 프레임) -->
+      <div class="polaroid-wrapper">
+        <div id="slideshow" class="polaroid-card">
+          <div class="slides-container" id="slides-container">
+            <!-- JavaScript로 이미지 슬라이드가 동적 삽입됩니다 -->
+          </div>
+          <div class="polaroid-footer">
+            <p class="polaroid-caption">우리의 소중한 추억들 ♥</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 편지 영역 (감성적인 종이 텍스처 느낌) -->
+      <div class="letter-card">
+        <div class="letter-paper">
+          <div class="letter-decor">
+            <span class="decor-stamp">💌</span>
+          </div>
+          <div id="letter-content" class="letter-content">
+            <!-- 한 글자씩 타이핑 효과로 출력됩니다 -->
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 하단 축하 버튼 영역 -->
+    <div class="celebrate-button-wrapper">
+      <button id="celebrate-btn" class="celebrate-btn">
+        <span class="btn-text">축하해! 🎉</span>
+        <span class="btn-sparkle"></span>
+      </button>
+    </div>
+
+    <!-- 친구의 역 답장 작성 영역 -->
+    <section class="reply-form-card">
+      <div class="reply-form-header">
+        <h3><i class="fa-solid fa-reply"></i> 축하해준 친구에게 답장 남기기</h3>
+        <p>마음을 담은 짧은 편지를 남기면 제작자에게 실시간으로 전달됩니다.</p>
+      </div>
+      <form id="reply-form" class="reply-form" onsubmit="event.preventDefault();">
+        <div class="reply-form-group">
+          <input type="text" id="reply-sender-name" required placeholder="내 이름 (보내는 사람)">
+        </div>
+        <div class="reply-form-group">
+          <textarea id="reply-text" rows="4" required placeholder="따뜻한 답장 내용을 적어줘..."></textarea>
+        </div>
+        <button type="submit" id="reply-submit-btn" class="reply-submit-btn">
+          <span>답장 보내기 💌</span>
+        </button>
+      </form>
+      <p id="reply-success-message" class="reply-success-message hidden">
+        <i class="fa-solid fa-circle-check"></i> 답장이 안전하게 발송되었습니다!
+      </p>
+    </section>
+
+    <!-- 제작자 표시 푸터 -->
+    <footer class="creator-footer">
+      <p>제작자: 세빈냥</p>
+    </footer>
+  </div>
+
+  <!-- Confetti 라이브러리 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  
+  <!-- 파이어베이스 SDK (Compat 버전) 연결 -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
+  <!-- 구성 설정 및 스크립트 연결 -->
+  <script src="firebase-config.js"></script>
+  <script src="audio.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
